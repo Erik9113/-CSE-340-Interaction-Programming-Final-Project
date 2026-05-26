@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
+import 'views/home_screen.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(const MemoizeApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class MemoizeApp extends StatelessWidget {
+  const MemoizeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
-        ),
+    return MaterialApp(
+      title: 'Memoize',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: const Color(0xFF6B7AE8),
       ),
+      home: const HomeScreen(),
     );
   }
 }

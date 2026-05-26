@@ -1,10 +1,10 @@
 name: memoize
-description: "A new Flutter project."
+description: "A spaced repetition flashcard app built with Flutter using Drift Database for local storage and Provider for state management."
 publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.11.4
+  sdk: ">=3.5.3 <4.0.0"
 
 dependencies:
   flutter:
