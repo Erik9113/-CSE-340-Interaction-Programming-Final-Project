@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'views/home_screen.dart';
+import 'package:memoize/providers/theme_provider.dart';
+import 'package:memoize/providers/language_provider.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   runApp(const MemoizeApp());
@@ -10,14 +13,29 @@ class MemoizeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Memoize',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF6B7AE8),
+  return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => ThemeProvider()),
+        ChangeNotifierProvider(create: (context) => LanguageProvider()),
+      ],
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, child) => MaterialApp(
+        title: 'Memoize',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorSchemeSeed: const Color(0xFF6B7AE8),
+          brightness: Brightness.light,
+        ),
+        darkTheme: ThemeData(
+          useMaterial3: true,
+          colorSchemeSeed: const Color(0xFF6B7AE8),
+          brightness: Brightness.dark,
+        ),
+        themeMode: themeProvider.themeMode,
+        home: const HomeScreen(),
+        ),
       ),
-      home: const HomeScreen(),
     );
   }
 }
