@@ -9,24 +9,22 @@ import 'views/home_screen.dart';
 
 
 void main() {
+  // This ensures that the flutter framework is initialized.
   WidgetsFlutterBinding.ensureInitialized();
-
+  // The database that is shared and used across all providers.
   final db = AppDatabase();
 
   runApp(
     MultiProvider(
       providers: [
         // This provider manages the app's theme (light/dark mode).
-        ChangeNotifierProvider(
-          create: (_) => ThemeProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
 
         // This provider manages the undo stack for reversible actions across the app.
-        ChangeNotifierProvider(
-          create: (_) => UndoProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => UndoProvider()),
 
         // [Insert Language Provider here]
+        // ChangeNotifierProvider(create: (_) => ...)
 
 
         // This provider manages all deck-related database operations along with undo and redo actions.
@@ -60,17 +58,19 @@ void main() {
   );
 }
 
+// This is the root widget of our application.
+// It sets up the MaterialApp and applies theming based on the user's preference (light or dark mode).
 class MemoizeApp extends StatelessWidget {
   const MemoizeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // This stores the current theme provider to access the user's theme preference.
     final themeProvider = Provider.of<ThemeProvider>(context);
 
 
     return MaterialApp(
       title: 'Memoize',
-      debugShowCheckedModeBanner: false,
       themeMode: themeProvider.themeMode,
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
@@ -78,6 +78,16 @@ class MemoizeApp extends StatelessWidget {
     );
   }
 
+
+  // AI_PROMPT(Perplexity): Asked for help on how to create a light and dark mode that changed the entire app UI using the Brightness enum. I provided
+  // a bit of code that I saw from a video tutorial.
+  // AI_RESPONSE(Perplexity): It generated the code below which slightly modified my original code.
+  // REFLECTION: I originally found a video tutorial about light and dark mode on youtube and while I did have the main functionality working of the color changing
+  // from light to dark, not all the things like if I swap to dark mode, the title 'Memoize' that was in black text did not swap to white text. So that's when
+  // I prompted AI to help me resolve that problem for me.
+  // This is a helper function that builds the ThemeData for both the light and dark mode.
+  // Parameters:
+  // - brightness: A Brightness value either .light .or .dark.
   ThemeData _buildTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     return ThemeData(
