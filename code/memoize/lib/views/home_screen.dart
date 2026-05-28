@@ -1,64 +1,162 @@
 import 'package:flutter/material.dart';
-
 import 'package:provider/provider.dart';
-import 'package:memoize/providers/language_provider.dart';
 import 'package:memoize/providers/theme_provider.dart';
 
-// Copy format for when to put text in either language
-// languageProvider.isChinese ? 'chin' : 'eng'
+import 'package:memoize/database/database.dart' as db;
+import 'package:memoize/providers/deck_provider.dart';
+import 'deck_detail_screen.dart';
+import 'add_edit_deck_screen.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  // (FOR TESTING PURPOSES, DRIFT NOT IMPLEMENTED)
-  static const _fakeDecks = ['Data Structures', 'Pokemon', 'Teamfight Tactics'];
-
-  // Added all buttons to implement functionality to it but is set to null currently. (Will delete/modify later)
   @override
   Widget build(BuildContext context) {
-    return Consumer<LanguageProvider>(
-      builder: (context, languageProvider, child) {
-        return Consumer<ThemeProvider>(
-          builder: (context, themeProvider, child) {
-            return Scaffold(
-              appBar: AppBar(
-                title: const Text('Memoize',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.translate),
-                    onPressed: () => languageProvider.toggleLanguage(),
-                    tooltip: languageProvider.isChinese ? '切换语言' : 'Change language',
-                  ),
-                  IconButton(
-                    // Shorthand for if currently dark mode use the light mode icon 
-                    icon: Icon(themeProvider.isDark ? Icons.light_mode : Icons.dark_mode_outlined),
-                    onPressed: () => themeProvider.toggleTheme(),
-                    tooltip: languageProvider.isChinese ? '切换主题' : 'Toggle theme',         
-                  ),
-                ],
+    final theme = Theme.of(context);
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final deckProvider = Provider.of<DeckProvider>(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Memoize',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22),
+        ),
+        actions: [
+          IconButton(
+            tooltip: themeProvider.isDark
+                ? 'Switch to Light Mode'
+                : 'Switch to Dark Mode',
+            icon: Icon(
+              themeProvider.isDark
+                  ? Icons.wb_sunny_outlined
+                  : Icons.dark_mode_outlined,
+            ),
+            onPressed: () => themeProvider.toggleTheme(),
+          ),
+        ],
+      ),
+      body: StreamBuilder<List<db.Deck>>(
+        stream: deckProvider.watchAllDecks(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final decks = snapshot.data ?? [];
+
+          if (decks.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.layers_outlined,
+                      size: 64,
+                      color: theme.colorScheme.primary.withAlpha(100),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'No decks yet.\nTap + to create your first deck.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurface
+                            .withAlpha(150),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              body: ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: _fakeDecks.length,
-                itemBuilder: (context, i) => Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    title: Text(_fakeDecks[i],
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: null,
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: 16, vertical: 12),
+            child: ListView.builder(
+              itemCount: decks.length,
+              itemBuilder: (ctx, i) => _DeckCard(deck: decks[i]),
+            ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => const AddEditDeckScreen()),
+        ),
+        icon: const Icon(Icons.add),
+        label: const Text('New Deck'),
+      ),
+    );
+  }
+}
+
+
+
+
+
+class _DeckCard extends StatelessWidget {
+  final db.Deck deck;
+
+  const _DeckCard({required this.deck});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DeckDetailScreen(deck: deck),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [ 
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      deck.title,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    if (deck.description != null &&
+                        deck.description!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        deck.description!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withAlpha(140),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit Deck',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AddEditDeckScreen(deck: deck),
                   ),
                 ),
               ),
-              floatingActionButton: FloatingActionButton.extended(
-                onPressed: null,
-                icon: const Icon(Icons.add),
-                label: Text(languageProvider.isChinese ? '新牌组' : 'New Deck'),
-              ),
-            );
-          },
-        );
-      },
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
