@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+
 import 'views/home_screen.dart';
+
 import 'package:memoize/providers/theme_provider.dart';
 import 'package:memoize/providers/language_provider.dart';
 import 'package:provider/provider.dart';
 
+
+// import 'package:memoize/database/database.dart';
+
+
 void main() {
+
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MemoizeApp());
 }
 
