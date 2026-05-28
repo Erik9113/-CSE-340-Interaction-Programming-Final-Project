@@ -3,9 +3,16 @@ import 'package:flutter/material.dart';
 import '../database/database.dart';
 import '../providers/app_models.dart';
 
+// This view is for users to practice with the deck of flashcards they made.
+// It contains functionality such as the ability to double tap to skip a flashcard (or seperate skip button at the bottom)
+// Also allows you to view multiple definitions of a flashcard and a completion screen after you went through all the flashcards in a deck.
+// Shaking the phone, triggers the phone's sensor which makes it so we shuffle the deck based on this motion.
+// As well, a custom lightbulb icon for the hint and having a long press to reveal the hint.
+// The ability to double tap to skip a flashcard and swipe.
 class PracticeScreen extends StatefulWidget {
+  // This stores the cards along with their definition(s).
   final List<CardWithDefinitions> cards;
-
+  // The main deck used for the AppBar title.
   final Deck deck;
 
   const PracticeScreen({
@@ -20,23 +27,28 @@ class PracticeScreen extends StatefulWidget {
 
 class _PracticeScreenState extends State<PracticeScreen>
     with SingleTickerProviderStateMixin {
+  // Shuffles the deck.
   late List<CardWithDefinitions> _shuffled;
 
+  // This keep tracks of the index of the card that is currently shown on a user's screen.
   int _index = 0;
+  // Keeps track of the definition index.
   int _defIndex = 0;
-
+  // Keeps track of whether the term or definition is currently shown.
   bool _showingTerm = true;
-
+  // This keeps track of whether the user has gone through all the flashcards in a deck or not.
   bool _done = false;
-
+  // This keeps track of how many flashcards the user has studied in a session.
   int _studied = 0;
 
-  late AnimationController _flipCtrl; 
+  // This controls the flipping animation of our flashcard.
+  late AnimationController _flipCtrl;
   late Animation<double> _flipAnim;
 
   @override
   void initState() {
     super.initState();
+    // This shuffles the deck upon the start of a practice session.
     _shuffled = List.from(widget.cards)..shuffle(Random());
 
     _flipCtrl = AnimationController(
@@ -53,8 +65,11 @@ class _PracticeScreenState extends State<PracticeScreen>
     _flipCtrl.dispose();
     super.dispose();
   }
+  // Gets the current card being displayed.
   CardWithDefinitions get _current => _shuffled[_index];
-
+  // This method is when a user taps to flip the flashcard to see the definition.
+  // Any additional taps will reveal the other definitions if listed on the card.
+  // Once all definitions has been tapped through, on the last tap it'll flip back to the word.
   void _onTap() {
     if (_done) return;
     setState(() {
@@ -73,7 +88,8 @@ class _PracticeScreenState extends State<PracticeScreen>
       }
     });
   }
- 
+  // This allows us to move on to the next flashcard in the deck.
+  // It also marks if you finish the deck once you are on the last card.
   void _nextCard() {
     setState(() {
       _studied++;
@@ -88,7 +104,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     });
   }
 
- 
+  // Returns the text of the card. (definition(s))
   String get _cardText {
     if (_showingTerm) return _current.card.term;
     final defs = _current.definitions;
@@ -98,8 +114,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-   
+    // This is the completion screen once you completed all the flashcards in a deck.
     if (_done) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.deck.title)),
@@ -126,6 +141,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 32),
+                // This button reshuffles the deck and sets all counters back to 0.
                 FilledButton(
                   onPressed: () => setState(() {
                     _shuffled.shuffle(Random());
