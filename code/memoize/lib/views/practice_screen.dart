@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../database/database.dart' as db;
 import '../providers/app_models.dart';
 import 'package:shake_gesture/shake_gesture.dart';
-// TODO: Document most of the functions in this class/view
+import '../canvas/lightbulb_hint_icon.dart';
+
 // This view is for users to practice with the deck of flashcards they made.
 // It contains functionality such as the ability to double tap to skip a flashcard (or seperate skip button at the bottom)
 // Also allows you to view multiple definitions of a flashcard and a completion screen after you went through all the flashcards in a deck.
@@ -107,6 +108,8 @@ class _PracticeScreenState extends State<PracticeScreen>
     });
   }
 
+  // This goes back to the previously just seen flashcard in the deck. Does not
+  // do anything if called when it's the first card of the deck
   void _prevCard() {
     if (_index == 0) return;
     setState(() {
@@ -117,13 +120,14 @@ class _PracticeScreenState extends State<PracticeScreen>
     });
   }
 
+  // Displays a pop-up that can be clicked out of. This pop-up will contain the hint
+  // that was added on the creation of the card. 
   void _showHintOverlay() {
     if (!_showingTerm) return;
     final defs = _current.definitions;
     if (defs.isEmpty) return;
 
   final hint = (_current.card.hint ?? 'No hint available');
-// TODO: Add a lightbulb icon painted with Canvas
   showDialog(
     context: context,
     barrierColor: Colors.black.withAlpha(80),
@@ -141,33 +145,54 @@ class _PracticeScreenState extends State<PracticeScreen>
               horizontal: 16,
               vertical: 12,
             ),
-            child: Column(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Hint:',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: CustomPaint(
+                    painter: LightbulbPainter(
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  hint,
-                  style: theme.textTheme.bodyLarge,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hint:',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        hint,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
+            ),
           ),
         ),
-      ),
       );
     },
   );
-}
-
+  }
+  
+  // This function preforms a deck shuffle when the app detects a big enough shake 
+  // gesture and displays a notification at the bottom of the screen indicating deck
+  // has been shuffled.
   void _onShake() {
-    print("Shake detected!");
+    // print("Shake detected!"); Testing 
     setState(() {
       _shuffled.shuffle(Random());
       _index = 0;
@@ -184,21 +209,13 @@ class _PracticeScreenState extends State<PracticeScreen>
       ),
     );
   }
+
  // Returns the text of the card. (definition(s))
   String get _cardText {
     if (_showingTerm) return _current.card.term;
     final defs = _current.definitions;
     return defs.isEmpty ? '(no definition)' : defs[_defIndex].content;
   }
-
-// class _LightbulbPainter extends CustomPainter {
-//   final Color color;
-//   const _LightbulbPainter({required this.color});
-
-//   void paint(Canvas canvas, Size size) {
-//   }
-// }
-
 
   @override
   Widget build(BuildContext context) {
