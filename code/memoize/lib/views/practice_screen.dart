@@ -1,12 +1,13 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../database/database.dart';
+import '../database/database.dart' as db;
 import '../providers/app_models.dart';
-
+import 'package:shake_gesture/shake_gesture.dart';
+// TODO: Document most of the functions in this class/view
 class PracticeScreen extends StatefulWidget {
   final List<CardWithDefinitions> cards;
 
-  final Deck deck;
+  final db.Deck deck;
 
   const PracticeScreen({
     super.key,
@@ -26,7 +27,6 @@ class _PracticeScreenState extends State<PracticeScreen>
   int _defIndex = 0;
 
   bool _showingTerm = true;
-
   bool _done = false;
 
   int _studied = 0;
@@ -88,12 +88,98 @@ class _PracticeScreenState extends State<PracticeScreen>
     });
   }
 
- 
+  void _prevCard() {
+    if (_index == 0) return;
+    setState(() {
+      _index--;
+      _defIndex = 0;
+      _showingTerm = true;
+      _flipCtrl.value = 0;
+    });
+  }
+
+  void _showHintOverlay() {
+    if (!_showingTerm) return;
+    final defs = _current.definitions;
+    if (defs.isEmpty) return;
+
+  final hint = (_current.card.hint ?? 'No hint available');
+// TODO: Add a lightbulb icon painted with Canvas
+  showDialog(
+    context: context,
+    barrierColor: Colors.black.withAlpha(80),
+    builder: (_) {
+      final theme = Theme.of(context);
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+              padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Hint:',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  hint,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      );
+    },
+  );
+}
+
+  void _onShake() {
+    print("Shake detected!");
+    setState(() {
+      _shuffled.shuffle(Random());
+      _index = 0;
+      _defIndex = 0;
+      _showingTerm = true;
+      _done = false;
+      _studied = 0;
+      _flipCtrl.value = 0;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Deck shuffled!'),
+        duration: Duration(seconds: 1),
+      ),
+    );
+  }
+
   String get _cardText {
     if (_showingTerm) return _current.card.term;
     final defs = _current.definitions;
     return defs.isEmpty ? '(no definition)' : defs[_defIndex].content;
   }
+
+// class _LightbulbPainter extends CustomPainter {
+//   final Color color;
+//   const _LightbulbPainter({required this.color});
+
+//   void paint(Canvas canvas, Size size) {
+//   }
+// }
+
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +187,9 @@ class _PracticeScreenState extends State<PracticeScreen>
 
    
     if (_done) {
-      return Scaffold(
+      return ShakeGesture(
+        onShake: _onShake,
+        child: Scaffold(
         appBar: AppBar(title: Text(widget.deck.title)),
         body: Center(
           child: Padding(
@@ -142,15 +230,18 @@ class _PracticeScreenState extends State<PracticeScreen>
                 OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   child: const Text('Back to Deck'),
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    return Scaffold(
+    return ShakeGesture(
+      onShake: _onShake,
+      child: Scaffold(
       appBar: AppBar(title: Text(widget.deck.title)),
       body: Padding(
         padding: const EdgeInsets.symmetric(
@@ -169,6 +260,13 @@ class _PracticeScreenState extends State<PracticeScreen>
             Expanded(
               child: GestureDetector(
                 onTap: _onTap,
+                onDoubleTap: _nextCard,
+                onLongPress: _showHintOverlay,
+                onHorizontalDragEnd: (details) {
+                  if (details.primaryVelocity == null) return;
+                  if (details.primaryVelocity! < -100) _nextCard();
+                  if (details.primaryVelocity! > 100) _prevCard();
+                },
                 child: AnimatedBuilder(
                   animation: _flipAnim,
                   builder: (context, _) {
@@ -263,7 +361,8 @@ class _PracticeScreenState extends State<PracticeScreen>
               onPressed: _nextCard,
             ),
             const SizedBox(height: 8),
-          ],
+            ],
+          ),
         ),
       ),
     );
