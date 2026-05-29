@@ -54,7 +54,9 @@ class DeckDetailScreen extends StatelessWidget {
               );
 
               if (confirmed == true && context.mounted) {
-                await deckProvider.deleteDeck(deck);
+                // final cardSnapshots = await cardProvider.getCardsWithDefinitions(deck.id);
+                final cardSnapshots = await cardProvider.getCardsWithDefinitions(deck.id);
+                await deckProvider.deleteDeck(deck, cardSnapshots);
                 if (context.mounted) {
                   final undoProvider = Provider.of<UndoProvider>(context, listen: false);
                   ScaffoldMessenger.of(context).showSnackBar(

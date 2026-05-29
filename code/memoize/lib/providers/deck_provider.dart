@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart' show Value;
 import '../database/database.dart';
 import 'undo_redo_provider.dart';
-
+import '../providers/app_models.dart';
 
 // This provider manages all deck-related database operations along with undo and redo actions.
 class DeckProvider extends ChangeNotifier {
@@ -42,27 +42,39 @@ class DeckProvider extends ChangeNotifier {
     );
   }
   // This method deletes a deck and all of its content from the database.
-  Future<void> deleteDeck(Deck deck) async {
-    await db.deleteDeck(deck.id);
-
-    int? restoredId;
+  Future<void> deleteDeck(Deck deck, List<CardWithDefinitions> cardSnapshots) async {
+    int? restoredDeckId;
 
     undoProvider.addUndoAction(
       label: 'deleteDeck',
       undo: () async {
-        if (restoredId != null) return;
-        restoredId = await db.insertDeck(DecksCompanion.insert(
-          title: deck.title,
-          description: Value(deck.description),
+        restoredDeckId = await db.insertDeck(DecksCompanion.insert(
+        title: deck.title,
+        description: Value(deck.description),
         ));
+        for (final cardSnapshot in cardSnapshots) {
+          final restoredCardId = await db.insertCard(CardsCompanion.insert(
+            deckId: restoredDeckId!,
+            term: cardSnapshot.card.term,
+            hint: Value(cardSnapshot.card.hint),
+          ));
+          for (final def in cardSnapshot.definitions) {
+            await db.into(db.cardDefinitions).insert(CardDefinitionsCompanion.insert(
+              cardId: restoredCardId,
+              content: def.content,
+            ));
+          }
+        }
         notifyListeners();
       },
       redo: () async {
-        if (restoredId == null) return;
-        await db.deleteDeck(restoredId!);
-        restoredId = null;
+        if (restoredDeckId == null) return;
+        await db.deleteDeck(restoredDeckId!);
+        restoredDeckId = null;
         notifyListeners();
       },
     );
+  
+    await db.deleteDeck(deck.id);
   }
 }
