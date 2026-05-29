@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-// This class extends Custom painter to draw a lightbulb icon manually on canvas.
+// This class extends Custom painter to draw a lightbulb icon manually on canvas. (Custom Canvas Feature)
 class LightbulbPainter extends CustomPainter {
+  // The color of the lightbulb icon.
   final Color color;
   const LightbulbPainter({required this.color});
 
