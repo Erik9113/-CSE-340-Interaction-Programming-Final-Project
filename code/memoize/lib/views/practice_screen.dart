@@ -114,6 +114,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   void _prevCard() {
     if (_index == 0) return;
     setState(() {
+      _studied--;
       _index--;
       _defIndex = 0;
       _showingTerm = true;
