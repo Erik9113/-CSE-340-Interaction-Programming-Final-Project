@@ -7,7 +7,6 @@ import 'providers/deck_provider.dart';
 import 'providers/card_provider.dart';
 import 'views/home_screen.dart';
 
-
 void main() {
   // This ensures that the flutter framework is initialized.
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,13 +25,11 @@ void main() {
         // [Insert Language Provider here]
         // ChangeNotifierProvider(create: (_) => ...)
 
-
         // This provider manages all deck-related database operations along with undo and redo actions.
         ChangeNotifierProxyProvider<UndoProvider, DeckProvider>(
           create: (context) => DeckProvider(
             db: db,
-            undoProvider:
-                Provider.of<UndoProvider>(context, listen: false),
+            undoProvider: Provider.of<UndoProvider>(context, listen: false),
           ),
           update: (context, undo, previous) => DeckProvider(
             db: db,
@@ -44,8 +41,7 @@ void main() {
         ChangeNotifierProxyProvider<UndoProvider, CardProvider>(
           create: (context) => CardProvider(
             db: db,
-            undoProvider:
-                Provider.of<UndoProvider>(context, listen: false),
+            undoProvider: Provider.of<UndoProvider>(context, listen: false),
           ),
           update: (context, undo, previous) => CardProvider(
             db: db,
@@ -68,7 +64,6 @@ class MemoizeApp extends StatelessWidget {
     // This stores the current theme provider to access the user's theme preference.
     final themeProvider = Provider.of<ThemeProvider>(context);
 
-
     return MaterialApp(
       title: 'Memoize',
       themeMode: themeProvider.themeMode,
@@ -77,7 +72,6 @@ class MemoizeApp extends StatelessWidget {
       home: const HomeScreen(),
     );
   }
-
 
   // AI_PROMPT(Perplexity): Asked for help on how to create a light and dark mode that changed the entire app UI using the Brightness enum. I provided
   // a bit of code that I saw from a video tutorial.
@@ -108,8 +102,7 @@ class MemoizeApp extends StatelessWidget {
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
         border: UnderlineInputBorder(),
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: 0, vertical: 12),
+        contentPadding: EdgeInsets.symmetric(horizontal: 0, vertical: 12),
       ),
       appBarTheme: const AppBarTheme(
         centerTitle: false,

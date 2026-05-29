@@ -7,7 +7,7 @@ import '../providers/app_models.dart';
 import 'package:memoize/views/add_edit_card_screen.dart';
 import 'package:memoize/views/practice_screen.dart';
 
-// This view is for showing the details of a specific deck that a user has selected. 
+// This view is for showing the details of a specific deck that a user has selected.
 // It shows all the cards in that deck and allows users to add, edit, or delete cards.
 class DeckDetailScreen extends StatelessWidget {
   // The deck that is being shown in this screen.
@@ -18,8 +18,7 @@ class DeckDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final deckProvider =
-        Provider.of<DeckProvider>(context, listen: false);
+    final deckProvider = Provider.of<DeckProvider>(context, listen: false);
     final cardProvider = Provider.of<CardProvider>(context);
 
     return Scaffold(
@@ -40,13 +39,11 @@ class DeckDetailScreen extends StatelessWidget {
                       'All cards in this deck will also be deleted.'),
                   actions: [
                     TextButton(
-                      onPressed: () =>
-                          Navigator.pop(ctx, false),
+                      onPressed: () => Navigator.pop(ctx, false),
                       child: const Text('Cancel'),
                     ),
                     FilledButton(
-                      onPressed: () =>
-                          Navigator.pop(ctx, true),
+                      onPressed: () => Navigator.pop(ctx, true),
                       child: const Text('Delete'),
                     ),
                   ],
@@ -81,16 +78,14 @@ class DeckDetailScreen extends StatelessWidget {
                     Icon(
                       Icons.style_outlined,
                       size: 64,
-                      color: theme.colorScheme.primary
-                          .withAlpha(100),
+                      color: theme.colorScheme.primary.withAlpha(100),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       'No cards yet.\nTap + to add your first card.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurface
-                            .withAlpha(150),
+                        color: theme.colorScheme.onSurface.withAlpha(150),
                       ),
                     ),
                   ],
@@ -102,21 +97,19 @@ class DeckDetailScreen extends StatelessWidget {
           return Column(
             children: [
               Padding(
-                padding:
-                    const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
                     icon: const Icon(Icons.play_arrow_rounded),
                     label: const Text('Practice'),
                     style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     // This loads all the card definitions for the practice screen.
                     onPressed: () async {
-                      final cwds = await cardProvider
-                          .getCardsWithDefinitions(deck.id);
+                      final cwds =
+                          await cardProvider.getCardsWithDefinitions(deck.id);
                       if (context.mounted) {
                         Navigator.push(
                           context,
@@ -150,8 +143,7 @@ class DeckDetailScreen extends StatelessWidget {
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                AddEditCardScreen(deckId: deck.id),
+            builder: (_) => AddEditCardScreen(deckId: deck.id),
           ),
         ),
         child: const Icon(Icons.add),
@@ -171,16 +163,15 @@ class _CardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cardProvider =
-        Provider.of<CardProvider>(context, listen: false);
+    final cardProvider = Provider.of<CardProvider>(context, listen: false);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         title: Text(
           card.term,
-          style: theme.textTheme.bodyLarge
-              ?.copyWith(fontWeight: FontWeight.w600),
+          style:
+              theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
         // This is for when a user wants to see a hint and also check if their a hint description provided.
         subtitle: (card.hint != null && card.hint!.isNotEmpty)
@@ -217,17 +208,15 @@ class _CardTile extends StatelessWidget {
                   context: context,
                   builder: (ctx) => AlertDialog(
                     title: const Text('Delete Card?'),
-                    content: const Text(
-                        'This card will be permanently deleted.'),
+                    content:
+                        const Text('This card will be permanently deleted.'),
                     actions: [
                       TextButton(
-                        onPressed: () =>
-                            Navigator.pop(ctx, false),
+                        onPressed: () => Navigator.pop(ctx, false),
                         child: const Text('Cancel'),
                       ),
                       FilledButton(
-                        onPressed: () =>
-                            Navigator.pop(ctx, true),
+                        onPressed: () => Navigator.pop(ctx, true),
                         child: const Text('Delete'),
                       ),
                     ],
@@ -235,8 +224,8 @@ class _CardTile extends StatelessWidget {
                 );
                 // This makes sure that the Card Provider also deletes the content.
                 if (confirmed == true && context.mounted) {
-                  final defs = await cardProvider.db
-                      .getDefinitionsForCard(card.id);
+                  final defs =
+                      await cardProvider.db.getDefinitionsForCard(card.id);
                   final cwd = CardWithDefinitions(
                     card: card,
                     definitions: defs,

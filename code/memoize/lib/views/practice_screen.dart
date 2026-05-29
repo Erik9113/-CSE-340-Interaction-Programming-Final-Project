@@ -65,6 +65,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     _flipCtrl.dispose();
     super.dispose();
   }
+
   // Gets the current card being displayed.
   CardWithDefinitions get _current => _shuffled[_index];
   // This method is when a user taps to flip the flashcard to see the definition.
@@ -88,6 +89,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       }
     });
   }
+
   // This allows us to move on to the next flashcard in the deck.
   // It also marks if you finish the deck once you are on the last card.
   void _nextCard() {
@@ -169,8 +171,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     return Scaffold(
       appBar: AppBar(title: Text(widget.deck.title)),
       body: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: Column(
           children: [
             Align(
@@ -181,32 +182,27 @@ class _PracticeScreenState extends State<PracticeScreen>
               ),
             ),
             const SizedBox(height: 12),
-
             Expanded(
               child: GestureDetector(
                 onTap: _onTap,
                 child: AnimatedBuilder(
                   animation: _flipAnim,
                   builder: (context, _) {
-                    final angle = _flipAnim.value * pi; 
+                    final angle = _flipAnim.value * pi;
                     final isFront = angle <= pi / 2;
 
                     return Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.identity()
                         ..setEntry(3, 2, 0.001)
-                        ..rotateY(
-                            isFront ? angle : angle - pi),
+                        ..rotateY(isFront ? angle : angle - pi),
                       child: Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
                           color: isFront
-                              ? theme.colorScheme
-                                  .surfaceContainerHighest
-                              : theme.colorScheme
-                                  .primaryContainer,
-                          borderRadius:
-                              BorderRadius.circular(20),
+                              ? theme.colorScheme.surfaceContainerHighest
+                              : theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withAlpha(20),
@@ -221,14 +217,11 @@ class _PracticeScreenState extends State<PracticeScreen>
                             child: Text(
                               _cardText,
                               textAlign: TextAlign.center,
-                              style: theme.textTheme
-                                  .headlineMedium
-                                  ?.copyWith(
+                              style: theme.textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: isFront
                                     ? theme.colorScheme.onSurface
-                                    : theme.colorScheme
-                                        .onPrimaryContainer,
+                                    : theme.colorScheme.onPrimaryContainer,
                               ),
                             ),
                           ),
@@ -239,7 +232,6 @@ class _PracticeScreenState extends State<PracticeScreen>
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
             Text(
               'Tap to flip',
@@ -247,10 +239,8 @@ class _PracticeScreenState extends State<PracticeScreen>
                 color: theme.colorScheme.onSurface.withAlpha(120),
               ),
             ),
-
             const SizedBox(height: 12),
-            if (!_showingTerm &&
-                _current.definitions.length > 1)
+            if (!_showingTerm && _current.definitions.length > 1)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
@@ -258,16 +248,14 @@ class _PracticeScreenState extends State<PracticeScreen>
                   children: List.generate(
                     _current.definitions.length,
                     (i) => Container(
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 3),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: i == _defIndex
                             ? theme.colorScheme.primary
-                            : theme.colorScheme.primary
-                                .withAlpha(60),
+                            : theme.colorScheme.primary.withAlpha(60),
                       ),
                     ),
                   ),

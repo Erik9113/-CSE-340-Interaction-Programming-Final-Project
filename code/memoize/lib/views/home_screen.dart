@@ -67,8 +67,7 @@ class HomeScreen extends StatelessWidget {
                       'No decks yet.\nTap + to create a new deck.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurface
-                            .withAlpha(150),
+                        color: theme.colorScheme.onSurface.withAlpha(150),
                       ),
                     ),
                   ],
@@ -77,8 +76,7 @@ class HomeScreen extends StatelessWidget {
             );
           }
           return Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: ListView.builder(
               itemCount: decks.length,
               itemBuilder: (ctx, i) => _DeckCard(deck: decks[i]),
@@ -89,8 +87,7 @@ class HomeScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(
-              builder: (_) => const AddEditDeckScreen()),
+          MaterialPageRoute(builder: (_) => const AddEditDeckScreen()),
         ),
         icon: const Icon(Icons.add),
         label: const Text('New Deck'),
@@ -98,10 +95,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _DeckCard extends StatelessWidget {
   final db.Deck deck;
@@ -141,8 +134,7 @@ class _DeckCard extends StatelessWidget {
                       Text(
                         deck.description!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withAlpha(140),
+                          color: theme.colorScheme.onSurface.withAlpha(140),
                         ),
                       ),
                     ],
