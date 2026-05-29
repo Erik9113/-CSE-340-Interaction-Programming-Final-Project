@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// This class extends Custom painter to draw a lightbulb icon manually on canvas.
 class LightbulbPainter extends CustomPainter {
   final Color color;
   const LightbulbPainter({required this.color});
@@ -12,10 +13,10 @@ class LightbulbPainter extends CustomPainter {
       ..strokeWidth = 3;
 
     final fill = Paint()
-      ..color = const Color(0xFFF4E06D)
+      ..color = Colors.yellow.shade600
       ..style = PaintingStyle.fill;
 
-    // Bulb
+    // Bulb oval shape
     final bulb = Rect.fromLTWH(
       size.width * 0.2,
       size.height * 0.05,
@@ -23,22 +24,24 @@ class LightbulbPainter extends CustomPainter {
       size.height * 0.7,
     );
 
-    canvas.drawOval(bulb, fill);
+    canvas.drawOval(bulb, fill); 
     canvas.drawOval(bulb, outline);
 
-    // Filament
+    // Draws a line inside the bulb's left side
     canvas.drawLine(
       Offset(size.width * 0.4, size.height * 0.45),
       Offset(size.width * 0.4, size.height * 0.7),
       outline,
     );
 
+    // Draws a line inside the bulb's right side
     canvas.drawLine(
       Offset(size.width * 0.6, size.height * 0.45),
       Offset(size.width * 0.6, size.height * 0.7),
       outline,
     );
 
+    // Is an arc inside the bulb connecting two lines
     canvas.drawArc(
       Rect.fromLTWH(
         size.width * 0.4,
@@ -46,13 +49,10 @@ class LightbulbPainter extends CustomPainter {
         size.width * 0.2,
         size.height * 0.15,
       ),
-      0,
-      3.14,
-      false,
-      outline,
+      0, 3.14, false, outline,
     );
 
-    // Base
+    // Base rectangle shape
     final base = Rect.fromLTWH(
       size.width * 0.35,
       size.height * 0.75,

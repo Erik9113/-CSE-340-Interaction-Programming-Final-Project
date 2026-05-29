@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-// Possibly add spanish as well here
 enum AppLanguage {english, chinese, }
 
+// Manages the app state's language
+// Uses a change notifier so widgets can listen for changes and rebuild
 class LanguageProvider extends ChangeNotifier {
   AppLanguage _language = AppLanguage.english;
 
