@@ -6,7 +6,10 @@ You must include links to all StackOverflow, Medium, blogs, or other articles yo
 If you used any Generative AI (ChatGPT, Gemini, CodePilot, or the like), please include the prompt(s) you used and how the result was or was not helpful.
 If you did not use any resources beyond classroom/flutter docs, please state so explicitly.
 
+-Used Gen Ai to query what the best way to put a non intrusive textbox on screen and gave me starter code which gave me the showDialog package along with working code so I filled in hint code after that.
+-Used shake gesture package to implement onShake features. https://pub.dev/packages/shake_gesture
 -
+
 
 
 
