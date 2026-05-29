@@ -7,8 +7,10 @@ import '../providers/app_models.dart';
 import 'package:memoize/views/add_edit_card_screen.dart';
 import 'package:memoize/views/practice_screen.dart';
 
+// This view is for showing the details of a specific deck that a user has selected. 
+// It shows all the cards in that deck and allows users to add, edit, or delete cards.
 class DeckDetailScreen extends StatelessWidget {
- 
+  // The deck that is being shown in this screen.
   final db.Deck deck;
 
   const DeckDetailScreen({super.key, required this.deck});
@@ -24,6 +26,8 @@ class DeckDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(deck.title),
         actions: [
+          // This deletes the deck and all the cards in it.
+          // It also shows a confirmation dialog to confirm deletion.
           IconButton(
             tooltip: 'Delete Deck',
             icon: const Icon(Icons.delete_outline),
@@ -57,6 +61,8 @@ class DeckDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+      // This keep tracks of the cards in the deck and updates
+      // in real time as cards are added, edited, or deleted.
       body: StreamBuilder<List<db.Card>>(
         stream: cardProvider.watchCardsForDeck(deck.id),
         builder: (context, snapshot) {
@@ -64,6 +70,7 @@ class DeckDetailScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           final cards = snapshot.data ?? [];
+          // This is the UI that is shown when there are no cards in the deck.
           if (cards.isEmpty) {
             return Center(
               child: Padding(
@@ -91,6 +98,7 @@ class DeckDetailScreen extends StatelessWidget {
               ),
             );
           }
+          // This is for when the deck has at least one card. It shows the list of cards and a button to start practicing.
           return Column(
             children: [
               Padding(
@@ -105,6 +113,7 @@ class DeckDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           vertical: 14),
                     ),
+                    // This loads all the card definitions for the practice screen.
                     onPressed: () async {
                       final cwds = await cardProvider
                           .getCardsWithDefinitions(deck.id);
@@ -135,6 +144,7 @@ class DeckDetailScreen extends StatelessWidget {
           );
         },
       ),
+      // This is a button to add cards to a deck.
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add Card',
         onPressed: () => Navigator.push(
@@ -151,9 +161,9 @@ class DeckDetailScreen extends StatelessWidget {
 }
 
 class _CardTile extends StatelessWidget {
- 
+  // The card to display.
   final db.Card card;
-
+  // The deck where we are editing cards from.
   final db.Deck deck;
 
   const _CardTile({required this.card, required this.deck});
@@ -172,6 +182,7 @@ class _CardTile extends StatelessWidget {
           style: theme.textTheme.bodyLarge
               ?.copyWith(fontWeight: FontWeight.w600),
         ),
+        // This is for when a user wants to see a hint and also check if their a hint description provided.
         subtitle: (card.hint != null && card.hint!.isNotEmpty)
             ? Text(
                 'Hint: ${card.hint!}',
@@ -182,8 +193,9 @@ class _CardTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Edit Icon Button that users can press to edit a specific card
             IconButton(
-              tooltip: 'Edit',
+              tooltip: 'Edit Card',
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => Navigator.push(
                 context,
@@ -195,6 +207,8 @@ class _CardTile extends StatelessWidget {
                 ),
               ),
             ),
+            // Icon Button to delete a card and its content from the deck.
+            // [IMPLEMENT UNDO/REDO HERE]
             IconButton(
               tooltip: 'Delete',
               icon: const Icon(Icons.delete_outline),
@@ -204,7 +218,7 @@ class _CardTile extends StatelessWidget {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Delete Card?'),
                     content: const Text(
-                        'This card will be permanently removed.'),
+                        'This card will be permanently deleted.'),
                     actions: [
                       TextButton(
                         onPressed: () =>
@@ -219,7 +233,7 @@ class _CardTile extends StatelessWidget {
                     ],
                   ),
                 );
-
+                // This makes sure that the Card Provider also deletes the content.
                 if (confirmed == true && context.mounted) {
                   final defs = await cardProvider.db
                       .getDefinitionsForCard(card.id);
