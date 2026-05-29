@@ -24,8 +24,7 @@ dependencies:
   # This is used for fetching definitions from the dictionary API (Querying Web Sevices Using APIs)
   http: ^1.2.0
 
-  # This is for accessing the device's sensors (Accessing Device Sensors)
-  # sensor_plus: ^5.0.1
+  
 
 
 dev_dependencies:
