@@ -4,7 +4,14 @@ import '../database/database.dart' as db;
 import '../providers/app_models.dart';
 import 'package:shake_gesture/shake_gesture.dart';
 // TODO: Document most of the functions in this class/view
+// This view is for users to practice with the deck of flashcards they made.
+// It contains functionality such as the ability to double tap to skip a flashcard (or seperate skip button at the bottom)
+// Also allows you to view multiple definitions of a flashcard and a completion screen after you went through all the flashcards in a deck.
+// Shaking the phone, triggers the phone's sensor which makes it so we shuffle the deck based on this motion.
+// As well, a custom lightbulb icon for the hint and having a long press to reveal the hint.
+// The ability to double tap to skip a flashcard and swipe.
 class PracticeScreen extends StatefulWidget {
+  // This stores the cards along with their definition(s).
   final List<CardWithDefinitions> cards;
 
   final db.Deck deck;
@@ -21,22 +28,28 @@ class PracticeScreen extends StatefulWidget {
 
 class _PracticeScreenState extends State<PracticeScreen>
     with SingleTickerProviderStateMixin {
+  // Shuffles the deck.
   late List<CardWithDefinitions> _shuffled;
 
+  // This keep tracks of the index of the card that is currently shown on a user's screen.
   int _index = 0;
+  // Keeps track of the definition index.
   int _defIndex = 0;
-
+  // Keeps track of whether the term or definition is currently shown.
   bool _showingTerm = true;
+  // This keeps track of whether the user has gone through all the flashcards in a deck or not.
   bool _done = false;
-
+  // This keeps track of how many flashcards the user has studied in a session.
   int _studied = 0;
 
-  late AnimationController _flipCtrl; 
+  // This controls the flipping animation of our flashcard.
+  late AnimationController _flipCtrl;
   late Animation<double> _flipAnim;
 
   @override
   void initState() {
     super.initState();
+    // This shuffles the deck upon the start of a practice session.
     _shuffled = List.from(widget.cards)..shuffle(Random());
 
     _flipCtrl = AnimationController(
@@ -53,8 +66,12 @@ class _PracticeScreenState extends State<PracticeScreen>
     _flipCtrl.dispose();
     super.dispose();
   }
-  CardWithDefinitions get _current => _shuffled[_index];
 
+  // Gets the current card being displayed.
+  CardWithDefinitions get _current => _shuffled[_index];
+  // This method is when a user taps to flip the flashcard to see the definition.
+  // Any additional taps will reveal the other definitions if listed on the card.
+  // Once all definitions has been tapped through, on the last tap it'll flip back to the word.
   void _onTap() {
     if (_done) return;
     setState(() {
@@ -73,7 +90,9 @@ class _PracticeScreenState extends State<PracticeScreen>
       }
     });
   }
- 
+
+  // This allows us to move on to the next flashcard in the deck.
+  // It also marks if you finish the deck once you are on the last card.
   void _nextCard() {
     setState(() {
       _studied++;
@@ -165,7 +184,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       ),
     );
   }
-
+ // Returns the text of the card. (definition(s))
   String get _cardText {
     if (_showingTerm) return _current.card.term;
     final defs = _current.definitions;
@@ -184,8 +203,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-   
+    // This is the completion screen once you completed all the flashcards in a deck.
     if (_done) {
       return ShakeGesture(
         onShake: _onShake,
@@ -214,6 +232,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 32),
+                // This button reshuffles the deck and sets all counters back to 0.
                 FilledButton(
                   onPressed: () => setState(() {
                     _shuffled.shuffle(Random());
@@ -244,8 +263,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       child: Scaffold(
       appBar: AppBar(title: Text(widget.deck.title)),
       body: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: Column(
           children: [
             Align(
@@ -256,7 +274,6 @@ class _PracticeScreenState extends State<PracticeScreen>
               ),
             ),
             const SizedBox(height: 12),
-
             Expanded(
               child: GestureDetector(
                 onTap: _onTap,
@@ -270,25 +287,21 @@ class _PracticeScreenState extends State<PracticeScreen>
                 child: AnimatedBuilder(
                   animation: _flipAnim,
                   builder: (context, _) {
-                    final angle = _flipAnim.value * pi; 
+                    final angle = _flipAnim.value * pi;
                     final isFront = angle <= pi / 2;
 
                     return Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.identity()
                         ..setEntry(3, 2, 0.001)
-                        ..rotateY(
-                            isFront ? angle : angle - pi),
+                        ..rotateY(isFront ? angle : angle - pi),
                       child: Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
                           color: isFront
-                              ? theme.colorScheme
-                                  .surfaceContainerHighest
-                              : theme.colorScheme
-                                  .primaryContainer,
-                          borderRadius:
-                              BorderRadius.circular(20),
+                              ? theme.colorScheme.surfaceContainerHighest
+                              : theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withAlpha(20),
@@ -303,14 +316,11 @@ class _PracticeScreenState extends State<PracticeScreen>
                             child: Text(
                               _cardText,
                               textAlign: TextAlign.center,
-                              style: theme.textTheme
-                                  .headlineMedium
-                                  ?.copyWith(
+                              style: theme.textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: isFront
                                     ? theme.colorScheme.onSurface
-                                    : theme.colorScheme
-                                        .onPrimaryContainer,
+                                    : theme.colorScheme.onPrimaryContainer,
                               ),
                             ),
                           ),
@@ -321,7 +331,6 @@ class _PracticeScreenState extends State<PracticeScreen>
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
             Text(
               'Tap to flip',
@@ -329,10 +338,8 @@ class _PracticeScreenState extends State<PracticeScreen>
                 color: theme.colorScheme.onSurface.withAlpha(120),
               ),
             ),
-
             const SizedBox(height: 12),
-            if (!_showingTerm &&
-                _current.definitions.length > 1)
+            if (!_showingTerm && _current.definitions.length > 1)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
@@ -340,16 +347,14 @@ class _PracticeScreenState extends State<PracticeScreen>
                   children: List.generate(
                     _current.definitions.length,
                     (i) => Container(
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 3),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: i == _defIndex
                             ? theme.colorScheme.primary
-                            : theme.colorScheme.primary
-                                .withAlpha(60),
+                            : theme.colorScheme.primary.withAlpha(60),
                       ),
                     ),
                   ),

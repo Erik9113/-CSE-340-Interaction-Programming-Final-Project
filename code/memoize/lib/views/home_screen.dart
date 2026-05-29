@@ -6,15 +6,22 @@ import 'package:memoize/database/database.dart' as db;
 import 'package:memoize/providers/deck_provider.dart';
 import 'deck_detail_screen.dart';
 import 'add_edit_deck_screen.dart';
+
+// This is the main screen of our flashcard app Memoize.
+// It shows a list of all decks a user has made. From here, users can navigate to individual deck details or create a new deck.
+// Also can toggle Light and Dark Mode from this screen along with changing the language of the UI.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // This is where we retrive the theme, themeProvider, and deckProvider from the context using a Provider.
     final theme = Theme.of(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
     final deckProvider = Provider.of<DeckProvider>(context);
-
+    // The Scaffold widget provides the basic visual layout structure for the screen, including an AppBar, body, and a floating action button.
+    // The AppBar contains the title of the app and an action button to toggle between light and dark themes.
+    // Along with a button to toggle the language of the UI.
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -41,9 +48,8 @@ class HomeScreen extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-
           final decks = snapshot.data ?? [];
-
+          // This is the UI that is shown when there are no decks created yet.
           if (decks.isEmpty) {
             return Center(
               child: Padding(
@@ -58,11 +64,10 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'No decks yet.\nTap + to create your first deck.',
+                      'No decks yet.\nTap + to create a new deck.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurface
-                            .withAlpha(150),
+                        color: theme.colorScheme.onSurface.withAlpha(150),
                       ),
                     ),
                   ],
@@ -71,8 +76,7 @@ class HomeScreen extends StatelessWidget {
             );
           }
           return Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: ListView.builder(
               itemCount: decks.length,
               itemBuilder: (ctx, i) => _DeckCard(deck: decks[i]),
@@ -83,8 +87,7 @@ class HomeScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(
-              builder: (_) => const AddEditDeckScreen()),
+          MaterialPageRoute(builder: (_) => const AddEditDeckScreen()),
         ),
         icon: const Icon(Icons.add),
         label: const Text('New Deck'),
@@ -92,10 +95,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-
-
-
 
 class _DeckCard extends StatelessWidget {
   final db.Deck deck;
@@ -119,7 +118,7 @@ class _DeckCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(
-            children: [ 
+            children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,8 +134,7 @@ class _DeckCard extends StatelessWidget {
                       Text(
                         deck.description!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withAlpha(140),
+                          color: theme.colorScheme.onSurface.withAlpha(140),
                         ),
                       ),
                     ],
