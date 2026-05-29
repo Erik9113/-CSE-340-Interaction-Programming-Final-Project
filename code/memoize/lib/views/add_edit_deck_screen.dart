@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../database/database.dart';
 import '../providers/deck_provider.dart';
+import '../language/app_localizations.dart';
 
 // This view is for when a user creates a new deck or editing a previous deck on the same screen.
 class AddEditDeckScreen extends StatefulWidget {
@@ -67,10 +68,11 @@ class _AddEditDeckScreenState extends State<AddEditDeckScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final local = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.deck != null ? 'Edit Deck' : 'New Deck',
+          widget.deck != null ? local.editDeck : local.newDeck,
         ),
       ),
       body: Form(
@@ -81,22 +83,22 @@ class _AddEditDeckScreenState extends State<AddEditDeckScreen> {
             // This is the Deck Name Text Field, which is required.
             TextFormField(
               controller: _titleCtrl,
-              decoration: const InputDecoration(labelText: 'Deck Name'),
+              decoration: InputDecoration(labelText: local.deckName),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  (v == null || v.trim().isEmpty) ? local.required : null,
             ),
             const SizedBox(height: 16),
             // This is an optional Deck Name Text Field.
             TextFormField(
               controller: _descCtrl,
               decoration:
-                  const InputDecoration(labelText: 'Description (optional)'),
+                  InputDecoration(labelText: local.deckDescription),
             ),
             const SizedBox(height: 32),
             // Save Button
             FilledButton(
               onPressed: _save,
-              child: const Text('Save'),
+              child: Text(local.save),
             ),
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../database/database.dart';
 import '../providers/card_provider.dart';
 import '../dictionary/dictionary_api.dart';
+import '../language/app_localizations.dart';
 
 // This view is for when a user creates a new card or editing a card thats already in a deck.
 
@@ -79,6 +80,7 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
 
   // This retrieves/fetches the definition from the Dictionary API
   Future<void> _fetchDefinitions() async {
+    final local = AppLocalizations.of(context)!;
     final word = _termCtrl.text.trim();
     if (word.isEmpty) return;
 
@@ -92,7 +94,7 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
     // It'll show a little popup on the bottom of their screen with the following text message.
     if (defs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No definitions found.')),
+        SnackBar(content: Text(local.noDefinitionsFound)),
       );
       return;
     }
@@ -107,6 +109,7 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
   // Parameters:
   // - defs: Returns the definitions in the form of strings.
   void _showDefinitionPicker(List<String> defs) {
+    final local = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -120,11 +123,11 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
           controller: scrollCtrl,
           padding: const EdgeInsets.all(16),
           children: [
-            const Text(
-              'Select a definition to add',
+            Text(
+              local.selectDefinition,
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             ...defs.map(
               (d) => ListTile(
                 title: Text(d),
@@ -145,13 +148,14 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
   // Ensures that there is at least one definition listed for the card.
   // If a user fails to provide the require content, they remain on the screen until the required text content is filled.
   Future<void> _save() async {
+    final local = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
     final defs =
         _defCtrls.map((c) => c.text.trim()).where((s) => s.isNotEmpty).toList();
 
     if (defs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one definition.')),
+        SnackBar(content: Text(local.pleaseAddDefinition)),
       );
       return;
     }
@@ -181,10 +185,11 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final local = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.card != null ? 'Edit Card' : 'Add Card',
+          widget.card != null ? local.editCard : local.addCard,
         ),
       ),
       body: Form(
@@ -195,7 +200,7 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
             TextFormField(
               controller: _termCtrl,
               decoration: InputDecoration(
-                labelText: 'Word',
+                labelText: local.word,
                 suffixIcon: _isFetching
                     // This is a loading spinner that shows up when the app is fetching definitions from the API.
                     ? const Padding(
@@ -210,13 +215,13 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
                       // When a user clicks on this search icon, it will then fetch the definitions from the API
                       // and show them in a draggable list that you can scroll up and down to browse all the possible definitions.
                     : IconButton(
-                        tooltip: 'Look up definitions',
+                        tooltip: local.lookUpDefinitions,
                         icon: const Icon(Icons.search),
                         onPressed: _fetchDefinitions,
                       ),
               ),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  (v == null || v.trim().isEmpty) ? local.required : null,
             ),
             const SizedBox(height: 16),
             ..._defCtrls.asMap().entries.map((entry) {
@@ -231,8 +236,8 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
                         // This labels the definitions if there is more than one definition provided.
                         decoration: InputDecoration(
                           labelText: _defCtrls.length > 1
-                              ? 'Definition ${i + 1}'
-                              : 'Definition',
+                              ? local.definitionN(i + 1)
+                              : local.definition,
                         ),
                       ),
                     ),
@@ -256,7 +261,7 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
                 child: Row(
                   children: [
                     Text(
-                      'Add another definition',
+                      local.addAnotherDefinition,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -275,13 +280,13 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
             const SizedBox(height: 8),
             TextFormField(
               controller: _hintCtrl,
-              decoration: const InputDecoration(labelText: 'Hint (optional)'),
+              decoration: InputDecoration(labelText: local.hintLabel),
             ),
             // Save Button
             const SizedBox(height: 32),
             FilledButton(
               onPressed: _save,
-              child: const Text('Save'),
+              child: Text(local.save),
             ),
           ],
         ),

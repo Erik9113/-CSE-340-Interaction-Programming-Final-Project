@@ -6,11 +6,11 @@ import '../providers/app_models.dart';
 
 
 
-
+// This provider manages all card-related database operations along with undo and redo actions.
 class CardProvider extends ChangeNotifier {
- 
+  // The database instance that this provider uses to perform all card-related database operations.
   final AppDatabase db;
- 
+  // The undo provider that this provider uses to register undo and redo actions for card-related operations.
   final UndoProvider undoProvider;
 
   CardProvider({
@@ -20,7 +20,7 @@ class CardProvider extends ChangeNotifier {
   Stream<List<Card>> watchCardsForDeck(int deckId) =>
       db.watchCardsForDeck(deckId);
 
- 
+  // This method retrieves a list of cards along with their associated definitions for a given deck ID.
   Future<List<CardWithDefinitions>> getCardsWithDefinitions(
       int deckId) async {
     final cards = await db.getCardsForDeck(deckId);
@@ -34,7 +34,8 @@ class CardProvider extends ChangeNotifier {
     return result;
   }
 
-
+  // This method creates a new card in the database with the specified deck ID, term, hint, and definitions. 
+  // It also registers an undo action to delete the card if the user chooses to undo this operation.
   Future<int> createCard({
     required int deckId,
     required String term,
@@ -49,7 +50,7 @@ class CardProvider extends ChangeNotifier {
     await db.replaceDefinitionsForCard(cardId, definitions);
     return cardId;
   }
-
+  // This method updates an existing card in the database with new term, hint, and definitions.
   Future<void> saveCard(
     Card card, {
     required String term,
@@ -64,7 +65,7 @@ class CardProvider extends ChangeNotifier {
     );
     await db.replaceDefinitionsForCard(card.id, definitions);
   }
- 
+  // This method deletes a card and its definitions from the database.
   Future<void> deleteCard(CardWithDefinitions cwd) async {
     await db.deleteCard(cwd.card.id);
 

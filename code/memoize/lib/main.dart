@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'language/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'database/database.dart';
 import 'providers/theme_provider.dart';
 import 'providers/undo_redo_provider.dart';
 import 'providers/deck_provider.dart';
 import 'providers/card_provider.dart';
+import 'providers/language_provider.dart';
 import 'views/home_screen.dart';
 
 void main() {
@@ -22,8 +25,8 @@ void main() {
         // This provider manages the undo stack for reversible actions across the app.
         ChangeNotifierProvider(create: (_) => UndoProvider()),
 
-        // [Insert Language Provider here]
-        // ChangeNotifierProvider(create: (_) => ...)
+        // This provider manages the app's language state and allows for switching between different languages in the UI.
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
 
         // This provider manages all deck-related database operations along with undo and redo actions.
         ChangeNotifierProxyProvider<UndoProvider, DeckProvider>(
@@ -63,9 +66,26 @@ class MemoizeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // This stores the current theme provider to access the user's theme preference.
     final themeProvider = Provider.of<ThemeProvider>(context);
+    // This stores the current language provider to access the user's language preference.
+    final languageProvider = Provider.of<LanguageProvider>(context);
 
     return MaterialApp(
       title: 'Memoize',
+      debugShowCheckedModeBanner: false, // Hides the debug banner in the top right corner.
+      // This sets up the localization for the app, allowing it to support multiple languages based on the user's preference.
+      locale: languageProvider.locale,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('es'),
+        Locale('zh'),
+      ],
+
       themeMode: themeProvider.themeMode,
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),

@@ -4,6 +4,7 @@ import '../database/database.dart' as db;
 import '../providers/app_models.dart';
 import 'package:shake_gesture/shake_gesture.dart';
 import '../canvas/lightbulb_hint_icon.dart';
+import '../language/app_localizations.dart';
 
 // This view is for users to practice with the deck of flashcards they made.
 // It contains functionality such as the ability to double tap to skip a flashcard (or seperate skip button at the bottom)
@@ -126,8 +127,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     if (!_showingTerm) return;
     final defs = _current.definitions;
     if (defs.isEmpty) return;
-
-  final hint = (_current.card.hint ?? 'No hint available');
+  final local = AppLocalizations.of(context)!;
+  // This is the hint text that will be shown in the pop-up. 
+  // If there is no hint provided, it will show a default message indicating that there is no hint available.
+  final hint = (_current.card.hint ?? local.noHintAvailable);
   showDialog(
     context: context,
     barrierColor: Colors.black.withAlpha(80),
@@ -165,7 +168,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Hint:',
+                        local.hintLabel,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -193,6 +196,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   // has been shuffled.
   void _onShake() {
     // print("Shake detected!"); Testing 
+    final local = AppLocalizations.of(context)!;
     setState(() {
       _shuffled.shuffle(Random());
       _index = 0;
@@ -203,8 +207,8 @@ class _PracticeScreenState extends State<PracticeScreen>
       _flipCtrl.value = 0;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Deck shuffled!'),
+      SnackBar(
+        content: Text(local.deckShuffled),
         duration: Duration(seconds: 1),
       ),
     );
@@ -220,6 +224,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final local = AppLocalizations.of(context)!;
     // This is the completion screen once you completed all the flashcards in a deck.
     if (_done) {
       return ShakeGesture(
@@ -239,13 +244,13 @@ class _PracticeScreenState extends State<PracticeScreen>
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Session Complete!',
+                  local.sessionComplete,
                   style: theme.textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Cards studied: $_studied',
+                  local.cardsStudied(_studied),
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 32),
@@ -260,12 +265,12 @@ class _PracticeScreenState extends State<PracticeScreen>
                     _studied = 0;
                     _flipCtrl.value = 0;
                   }),
-                  child: const Text('Restart'),
+                  child: Text(local.restart),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Back to Deck'),
+                  child: Text(local.backToDeck),
                   ),
                 ],
               ),
@@ -348,6 +353,28 @@ class _PracticeScreenState extends State<PracticeScreen>
                 ),
               ),
             ),
+            if (_showingTerm && _current.card.hint != null && _current.card.hint!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.touch_app_outlined,
+                        size: 16,
+                        color: theme.colorScheme.onSurface.withAlpha(120),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        local.holdForHint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withAlpha(120),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             const SizedBox(height: 16),
             Text(
               'Tap to flip',

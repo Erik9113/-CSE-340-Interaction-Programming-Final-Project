@@ -6,6 +6,8 @@ import '../providers/deck_provider.dart';
 import '../providers/app_models.dart';
 import 'package:memoize/views/add_edit_card_screen.dart';
 import 'package:memoize/views/practice_screen.dart';
+import '../language/app_localizations.dart';
+import '../providers/undo_redo_provider.dart';
 
 // This view is for showing the details of a specific deck that a user has selected.
 // It shows all the cards in that deck and allows users to add, edit, or delete cards.
@@ -20,6 +22,7 @@ class DeckDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final deckProvider = Provider.of<DeckProvider>(context, listen: false);
     final cardProvider = Provider.of<CardProvider>(context);
+    final local = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
@@ -28,23 +31,23 @@ class DeckDetailScreen extends StatelessWidget {
           // This deletes the deck and all the cards in it.
           // It also shows a confirmation dialog to confirm deletion.
           IconButton(
-            tooltip: 'Delete Deck',
+            tooltip: local.deleteDeck,
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Delete Deck?'),
-                  content: const Text(
-                      'All cards in this deck will also be deleted.'),
+                  title: Text(local.deleteDeckTitle),
+                  content: Text(
+                      local.deleteDeckMessage),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancel'),
+                      child: Text(local.cancel),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Delete'),
+                      child: Text(local.delete),
                     ),
                   ],
                 ),
@@ -52,7 +55,19 @@ class DeckDetailScreen extends StatelessWidget {
 
               if (confirmed == true && context.mounted) {
                 await deckProvider.deleteDeck(deck);
-                if (context.mounted) Navigator.pop(context);
+                if (context.mounted) {
+                  final undoProvider = Provider.of<UndoProvider>(context, listen: false);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(local.deckDeleted),
+                      action: SnackBarAction(
+                        label: local.undo,
+                        onPressed: () => undoProvider.undo(),
+                      ),
+                    ),
+                  );
+                  Navigator.pop(context);
+                }
               }
             },
           ),
@@ -82,7 +97,7 @@ class DeckDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'No cards yet.\nTap + to add your first card.',
+                      local.noCards,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: theme.colorScheme.onSurface.withAlpha(150),
@@ -102,7 +117,7 @@ class DeckDetailScreen extends StatelessWidget {
                   width: double.infinity,
                   child: FilledButton.icon(
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Practice'),
+                    label: Text(local.practice),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
@@ -139,7 +154,7 @@ class DeckDetailScreen extends StatelessWidget {
       ),
       // This is a button to add cards to a deck.
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Add Card',
+        tooltip: local.addCardTooltip,
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(
@@ -164,6 +179,7 @@ class _CardTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cardProvider = Provider.of<CardProvider>(context, listen: false);
+    final local = AppLocalizations.of(context)!;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -176,7 +192,7 @@ class _CardTile extends StatelessWidget {
         // This is for when a user wants to see a hint and also check if their a hint description provided.
         subtitle: (card.hint != null && card.hint!.isNotEmpty)
             ? Text(
-                'Hint: ${card.hint!}',
+                '${local.hintLabel} ${card.hint!}',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(fontStyle: FontStyle.italic),
               )
@@ -186,7 +202,7 @@ class _CardTile extends StatelessWidget {
           children: [
             // Edit Icon Button that users can press to edit a specific card
             IconButton(
-              tooltip: 'Edit Card',
+              tooltip: local.editCardTooltip,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => Navigator.push(
                 context,
@@ -199,25 +215,24 @@ class _CardTile extends StatelessWidget {
               ),
             ),
             // Icon Button to delete a card and its content from the deck.
-            // [IMPLEMENT UNDO/REDO HERE]
             IconButton(
-              tooltip: 'Delete',
+              tooltip: local.deleteCard,
               icon: const Icon(Icons.delete_outline),
               onPressed: () async {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Delete Card?'),
+                    title: Text(local.deleteCardTitle),
                     content:
-                        const Text('This card will be permanently deleted.'),
+                        Text(local.deleteCardMessage),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('Cancel'),
+                        child: Text(local.cancel),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('Delete'),
+                        child: Text(local.delete),
                       ),
                     ],
                   ),
