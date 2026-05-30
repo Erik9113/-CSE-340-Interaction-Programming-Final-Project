@@ -1,4 +1,5 @@
-Data Design
+## Data Design
+
 We went into this project knowing that we were doing a flash cards app and so we needed a main class to hold all the individual data of a flashcard. This is our Decks class which stores collections of flashcards. Cards stores individual flashcards and CardDefinitions table stores the definitions associated with a card. All this is stored and managed through Drift in a database that has three tables for Deck, Cards, CardDefinitions. 
 
 ```
@@ -28,7 +29,8 @@ sortOrder: is used when a card has multiple definitions. It keeps track of the o
 ```
 
 
-Data Flow
+## Data Flow
+
 The application uses Drift and Provider to automatically keep the app's screens up to date. When a user changes a deck, card, or definition, the information is saved in the database. Drift detects the change and sends the updated data to the appropriate Provider. The Provider then notifies any screens that are using that data, causing them to refresh automatically. This allows users to immediately see changes without having to reload the page or restart the app. 
 Our provider architecture is as follows:
 app_models.dart: is used to make sure a card has the correct associated list of definitions. 
