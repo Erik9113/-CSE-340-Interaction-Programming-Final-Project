@@ -62,10 +62,10 @@ Internationalization:
 
 
 Discuss how doing this project challenged and/or deepened each of your understanding of the technical methods or topics relevant to your project, including the six (or more) required techniques you used
--
+- ...
 
 Describe what changed from your original concept to your final implementation and explain why your group made those changes from your original design vision.
--
+- ...
 
 Describe two areas of future work for your app.
 - An area of future work for our app is to allow users of our app to upload their own images for their flashcards. So instead of having a word and definition, it could be an image of a dog that you can then flip to the definition or the actual word.
