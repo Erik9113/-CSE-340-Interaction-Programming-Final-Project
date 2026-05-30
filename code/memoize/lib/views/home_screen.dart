@@ -34,13 +34,14 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          local.appTitle, // This is the localized title of the app that changes based on the user's language preference.
+          local
+              .appTitle, // This is the localized title of the app that changes based on the user's language preference.
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22),
         ),
         actions: [
-            // Creates a popup menu button that allows users to select their preferred language for the app's UI. 
-            // The current selection is highlighted in the menu.
-            PopupMenuButton<AppLanguage>(
+          // Creates a popup menu button that allows users to select their preferred language for the app's UI.
+          // The current selection is highlighted in the menu.
+          PopupMenuButton<AppLanguage>(
             tooltip: local.language,
             icon: const Icon(Icons.translate),
             // Highlights the current selection in the menu.
@@ -184,8 +185,7 @@ class _LangOption extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 16,
-              fontWeight:
-                  isSelected ? FontWeight.w600 : FontWeight.normal,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               color: isSelected
                   ? Theme.of(context).colorScheme.primary
                   : Theme.of(context).colorScheme.onSurface,
@@ -202,6 +202,7 @@ class _LangOption extends StatelessWidget {
     );
   }
 }
+
 // This widget represents a single deck card in the list of decks on the home screen.
 class _DeckCard extends StatelessWidget {
   final db.Deck deck;
@@ -217,12 +218,29 @@ class _DeckCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DeckDetailScreen(deck: deck),
-          ),
-        ),
+        onTap: () async {
+          final deleted = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => DeckDetailScreen(deck: deck),
+            ),
+          );
+          // Show...
+          if (deleted == true && context.mounted) {
+            final undoProvider =
+                Provider.of<UndoProvider>(context, listen: false);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(local.deckDeleted),
+                duration: const Duration(seconds: 4),
+                action: SnackBarAction(
+                  label: local.undo,
+                  onPressed: () => undoProvider.undo(),
+                ),
+              ),
+            );
+          }
+        },
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(
