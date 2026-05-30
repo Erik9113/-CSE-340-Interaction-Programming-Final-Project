@@ -1,5 +1,5 @@
 ## SUS Testing Questions:
-Participants rate their agreement with each statement on a 5-point scale (ranging from 1 = Strongly Disagree to 4 = Strongly Agree):
+Participants rate their agreement with each statement on a 5-point scale (ranging from 1 = Strongly Disagree to 5 = Strongly Agree):
 To calculate the Usability Score:
 - For Each of the odd numbered questions, subtract 1 from the score.
 - For Each of the even numbered questions, subtract their value from 5.
