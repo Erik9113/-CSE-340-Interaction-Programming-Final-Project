@@ -24,9 +24,6 @@ dependencies:
   # This is used for fetching definitions from the dictionary API (Querying Web Sevices Using APIs)
   http: ^1.2.0
 
-  
-
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
