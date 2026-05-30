@@ -26,12 +26,12 @@ To calculate the Usability Score:
 10. I needed to learn a lot of things before I could get going with this system.
 
 # Test Subject #1 Demographic/Description: Informatics Major Graduate who might use our design. Asian. 22.
-2-1-4-1-4-1-4-4-5-3
-Odd Qs: 14; Even Qs: 15
-Total (out of 40): 29/40
-Learnability Subscore [10-(Q4+Q10))*12.5]: 75/100
-Usability Subscore [(All Qs adjusted score excluding Q4 and Q10) * 3.125]: 71.88/100
-Total Score (Multiplied by 2.5 after totaling to 40): 72.5/100
+2-1-4-1-4-1-4-4-5-3  
+Odd Qs: 14; Even Qs: 15  
+Total (out of 40): 29/40  
+Learnability Subscore [10-(Q4+Q10))*12.5]: 75/100\
+Usability Subscore [(All Qs adjusted score excluding Q4 and Q10) * 3.125]: 71.88/100 \
+Total Score (Multiplied by 2.5 after totaling to 40): 72.5/100 \
 # Test Subject #2 Demographic/Description: Computer Science Major who might use our design. Asian. 18.
 3-1-4-1-3-1-5-1-4-2
 Odd Qs: 14; Even Qs: 19
