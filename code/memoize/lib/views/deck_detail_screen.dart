@@ -7,6 +7,7 @@ import '../providers/app_models.dart';
 import 'package:memoize/views/add_edit_card_screen.dart';
 import 'package:memoize/views/practice_screen.dart';
 import '../language/app_localizations.dart';
+import '../providers/undo_redo_provider.dart';
 
 // This view is for showing the details of a specific deck that a user has selected.
 // It shows all the cards in that deck and allows users to add, edit, or delete cards.
@@ -22,11 +23,38 @@ class DeckDetailScreen extends StatelessWidget {
     final deckProvider = Provider.of<DeckProvider>(context, listen: false);
     final cardProvider = Provider.of<CardProvider>(context);
     final local = AppLocalizations.of(context)!;
+    final undoProvider = Provider.of<UndoProvider>(context);;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(deck.title),
         actions: [
+          if (undoProvider.canUndo)
+            IconButton(
+              tooltip: local.undo,
+              icon: const Icon(Icons.undo_outlined),
+              onPressed: () async {
+                await undoProvider.undo();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(local.undo)),
+                  );
+                }
+              },
+            ),
+          if (undoProvider.canRedo)
+            IconButton(
+              tooltip: local.redo,
+              icon: const Icon(Icons.redo_outlined),
+              onPressed: () async {
+                await undoProvider.redo();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(local.redo)),
+                  );
+                }
+              }
+            ),
           // This deletes the deck and all the cards in it.
           // It also shows a confirmation dialog to confirm deletion.
           IconButton(
