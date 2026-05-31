@@ -43,6 +43,8 @@ class DeckProvider extends ChangeNotifier {
   }
   // This method deletes a deck and all of its content from the database.
   Future<void> deleteDeck(Deck deck, List<CardWithDefinitions> cardSnapshots) async {
+    await db.deleteDeck(deck.id);
+
     int? restoredDeckId;
 
     undoProvider.addUndoAction(
@@ -74,7 +76,5 @@ class DeckProvider extends ChangeNotifier {
         notifyListeners();
       },
     );
-  
-    await db.deleteDeck(deck.id);
   }
 }

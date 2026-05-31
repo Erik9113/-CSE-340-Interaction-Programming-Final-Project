@@ -219,27 +219,12 @@ class _DeckCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () async {
-          final deleted = await Navigator.push<bool>(
+          await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => DeckDetailScreen(deck: deck),
             ),
           );
-          // If the deck was deleted in the detail screen, we show a snackbar with an undo option to restore the deleted deck.
-          if (deleted == true && context.mounted) {
-            final undoProvider =
-                Provider.of<UndoProvider>(context, listen: false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(local.deckDeleted),
-                duration: const Duration(seconds: 4),
-                action: SnackBarAction(
-                  label: local.undo,
-                  onPressed: () => undoProvider.undo(),
-                ),
-              ),
-            );
-          }
         },
         // This is the content of the deck card, which includes the deck title, description, and an edit button to edit the deck details.
         child: Padding(

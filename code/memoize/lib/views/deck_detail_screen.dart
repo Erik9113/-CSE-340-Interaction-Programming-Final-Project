@@ -56,7 +56,7 @@ class DeckDetailScreen extends StatelessWidget {
                 final cardSnapshots = await cardProvider.getCardsWithDefinitions(deck.id);
                 await deckProvider.deleteDeck(deck, cardSnapshots);
                 if (context.mounted) {
-                  Navigator.pop(context);
+                  Navigator.pop(context, true);
                 }
               }
             },
