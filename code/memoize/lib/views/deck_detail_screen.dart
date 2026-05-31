@@ -23,7 +23,7 @@ class DeckDetailScreen extends StatelessWidget {
     final deckProvider = Provider.of<DeckProvider>(context, listen: false);
     final cardProvider = Provider.of<CardProvider>(context);
     final local = AppLocalizations.of(context)!;
-    final undoProvider = Provider.of<UndoProvider>(context);;
+    final undoProvider = Provider.of<UndoProvider>(context);
 
     return Scaffold(
       appBar: AppBar(
