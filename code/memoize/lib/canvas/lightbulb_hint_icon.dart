@@ -5,7 +5,7 @@ class LightbulbPainter extends CustomPainter {
   // The color of the lightbulb icon.
   final Color color;
   const LightbulbPainter({required this.color});
-
+  // The paint method is responsible for drawing the lightbulb icon on the canvas.
   @override
   void paint(Canvas canvas, Size size) {
     final outline = Paint()

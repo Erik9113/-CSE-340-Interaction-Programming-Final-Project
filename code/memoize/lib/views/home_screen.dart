@@ -225,7 +225,7 @@ class _DeckCard extends StatelessWidget {
               builder: (_) => DeckDetailScreen(deck: deck),
             ),
           );
-          // Show...
+          // If the deck was deleted in the detail screen, we show a snackbar with an undo option to restore the deleted deck.
           if (deleted == true && context.mounted) {
             final undoProvider =
                 Provider.of<UndoProvider>(context, listen: false);
@@ -241,6 +241,7 @@ class _DeckCard extends StatelessWidget {
             );
           }
         },
+        // This is the content of the deck card, which includes the deck title, description, and an edit button to edit the deck details.
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+// This provider manages the undo and redo stacks for reversible actions across the app.
 class _UndoEntry {
   // Represents a single undoable action with a label and associated functions.
   final String label;
@@ -14,7 +15,7 @@ class _UndoEntry {
   });
 }
 class UndoProvider extends ChangeNotifier {
-  // This provider manages the undo and redo stacks for reversible actions across the app.
+  // This stack holds the actions that can be undone, with the most recent action at the end of the list.
   final List<_UndoEntry> _undoStack = [];
   // This stack holds the actions that can be redone after an undo operation.
   final List<_UndoEntry> _redoStack = [];

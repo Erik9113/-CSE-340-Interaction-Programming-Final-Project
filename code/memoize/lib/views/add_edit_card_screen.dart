@@ -182,7 +182,7 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
 
     if (mounted) Navigator.pop(context);
   }
-
+  
   @override
   Widget build(BuildContext context) {
     final local = AppLocalizations.of(context)!;
@@ -251,6 +251,8 @@ class _AddEditCardScreenState extends State<AddEditCardScreen> {
                 ),
               );
             }),
+            // This is the button to add another definition field.
+            // When a user clicks on this button, it will then add another definition field below the current definition fields.
             InkWell(
               borderRadius: BorderRadius.circular(8),
               onTap: () => setState(

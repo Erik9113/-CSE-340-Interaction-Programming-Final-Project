@@ -51,7 +51,7 @@ class DeckDetailScreen extends StatelessWidget {
                   ],
                 ),
               );
-
+              // This makes sure that the Deck Provider also deletes the content.
               if (confirmed == true && context.mounted) {
                 final cardSnapshots = await cardProvider.getCardsWithDefinitions(deck.id);
                 await deckProvider.deleteDeck(deck, cardSnapshots);

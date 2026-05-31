@@ -15,7 +15,7 @@ import '../language/app_localizations.dart';
 class PracticeScreen extends StatefulWidget {
   // This stores the cards along with their definition(s).
   final List<CardWithDefinitions> cards;
-
+  // This is the deck that owns the flashcards that are being practiced on the screen.
   final db.Deck deck;
 
   const PracticeScreen({
@@ -53,7 +53,8 @@ class _PracticeScreenState extends State<PracticeScreen>
     super.initState();
     // This shuffles the deck upon the start of a practice session.
     _shuffled = List.from(widget.cards)..shuffle(Random());
-
+    // Controls the flipping animation of our flashcard.
+    // Uses an easeInOut curve for a smooth flipping effect.
     _flipCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
@@ -75,12 +76,17 @@ class _PracticeScreenState extends State<PracticeScreen>
   // Any additional taps will reveal the other definitions if listed on the card.
   // Once all definitions has been tapped through, on the last tap it'll flip back to the word.
   void _onTap() {
+    // This if statement makes sure that if a user has already gone through all the flashcards in the deck, 
+    // tapping on the flashcard will not do anything.
     if (_done) return;
     setState(() {
+      // Flips from the term side to the definition side.
       if (_showingTerm) {
         _showingTerm = false;
+        // This starts the flipping animation from the beginning (0) to the end (1).
         _flipCtrl.forward(from: 0);
       } else {
+        // This checks if there are multiple definitions and if the user has not yet tapped through all the definitions.
         final defs = _current.definitions;
         if (defs.length > 1 && _defIndex < defs.length - 1) {
           _defIndex++;
@@ -97,7 +103,9 @@ class _PracticeScreenState extends State<PracticeScreen>
   // It also marks if you finish the deck once you are on the last card.
   void _nextCard() {
     setState(() {
+      // This increases the studied count by 1 every time you move on to the next card.
       _studied++;
+      // This checks if the user is on the last card of the deck. If so, it marks the session as done.
       if (_index >= _shuffled.length - 1) {
         _done = true;
       } else {
@@ -123,83 +131,91 @@ class _PracticeScreenState extends State<PracticeScreen>
   }
 
   // Displays a pop-up that can be clicked out of. This pop-up will contain the hint
-  // that was added on the creation of the card. 
+  // that was added on the creation of the card.
   void _showHintOverlay() {
+    // This makes sure that if a user tries to long press for a hint when the term is not showing, it will not do anything.
     if (!_showingTerm) return;
     final defs = _current.definitions;
+    // In a rare case where somehow a user manages to long press for a hint when there are no definitions, it will also not do anything.
+    // We enforce all terms to come with one definition.
     if (defs.isEmpty) return;
-  final local = AppLocalizations.of(context)!;
-  // This is the hint text that will be shown in the pop-up. 
-  // If there is no hint provided, it will show a default message indicating that there is no hint available.
-  final hint = (_current.card.hint ?? local.noHintAvailable);
-  showDialog(
-    context: context,
-    barrierColor: Colors.black.withAlpha(80),
-    builder: (_) {
-      final theme = Theme.of(context);
-      return Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: Card(
-        margin: const EdgeInsets.only(bottom: 12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-              padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: CustomPaint(
-                    painter: LightbulbPainter(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
+    final local = AppLocalizations.of(context)!;
+    // This is the hint text that will be shown in the pop-up.
+    // If there is no hint provided, it will show a default message indicating that there is no hint available.
+    final hint = (_current.card.hint ?? local.noHintAvailable);
+    showDialog(
+      context: context,
+      // This dims the background when the pop-up is shown to focus the user's attention on the hint.
+      barrierColor: Colors.black.withAlpha(80),
+      builder: (_) {
+        final theme = Theme.of(context);
+        // This is the UI of the hint pop-up, which includes a custom lightbulb icon and the hint text.
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        local.hintLabel,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Custom lightbulb icon for the hint pop-up.
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: CustomPaint(
+                        painter: LightbulbPainter(
+                          color: theme.colorScheme.primary,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        hint,
-                        style: theme.textTheme.bodyLarge,
+                    ),
+                    const SizedBox(width: 12),
+                    // This stores the hint text. There is a default message for when there is no hint provided.
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            local.hintLabel,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            hint,
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
             ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
   }
-  
-  // This function preforms a deck shuffle when the app detects a big enough shake 
-  // gesture and displays a notification at the bottom of the screen indicating deck
+
+  // This function preforms a deck shuffle when the app detects a big enough shake
+  // gesture and displays a notification at the bottom of the screen indicating the deck
   // has been shuffled.
   void _onShake() {
-    // print("Shake detected!"); Testing 
     final local = AppLocalizations.of(context)!;
     setState(() {
+      // Shuffles the deck based on the phone's shake motion.
       _shuffled.shuffle(Random());
+      // Sets all the counters and indicators back to the starting point as if you are starting a new practice session.
       _index = 0;
       _defIndex = 0;
       _showingTerm = true;
@@ -207,6 +223,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       _studied = 0;
       _flipCtrl.value = 0;
     });
+    // Brief message at the bottom of the screen to notify the user that the deck has been shuffled.
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(local.deckShuffled),
@@ -215,7 +232,7 @@ class _PracticeScreenState extends State<PracticeScreen>
     );
   }
 
- // Returns the text of the card. (definition(s))
+  // Returns the text of the card. (definition(s))
   String get _cardText {
     if (_showingTerm) return _current.card.term;
     final defs = _current.definitions;
@@ -231,130 +248,143 @@ class _PracticeScreenState extends State<PracticeScreen>
       return ShakeGesture(
         onShake: _onShake,
         child: Scaffold(
-        appBar: AppBar(title: Text(widget.deck.title)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.check_circle_outline,
-                  size: 80,
-                  color: theme.colorScheme.primary,
+          appBar: AppBar(title: Text(widget.deck.title)),
+          body: SingleChildScrollView(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline,
+                      size: 80,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      local.sessionComplete,
+                      style: theme.textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      local.cardsStudied(_studied),
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: 32),
+                    // This button reshuffles the deck and sets all counters back to 0.
+                    FilledButton(
+                      onPressed: () => setState(() {
+                        _shuffled.shuffle(Random());
+                        _index = 0;
+                        _defIndex = 0;
+                        _showingTerm = true;
+                        _done = false;
+                        _studied = 0;
+                        _flipCtrl.value = 0;
+                      }),
+                      child: Text(local.restart),
+                    ),
+                    const SizedBox(height: 12),
+                    // This button takes the user back to the deck detail screen.
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(local.backToDeck),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-                Text(
-                  local.sessionComplete,
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  local.cardsStudied(_studied),
-                  style: theme.textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 32),
-                // This button reshuffles the deck and sets all counters back to 0.
-                FilledButton(
-                  onPressed: () => setState(() {
-                    _shuffled.shuffle(Random());
-                    _index = 0;
-                    _defIndex = 0;
-                    _showingTerm = true;
-                    _done = false;
-                    _studied = 0;
-                    _flipCtrl.value = 0;
-                  }),
-                  child: Text(local.restart),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(local.backToDeck),
-                  ),
-                ],
               ),
             ),
           ),
         ),
       );
     }
-
+    // This is the main practice screen UI where the user studies the flashcards.
+    // It includes the flashcard display, navigation buttons, and hint functionality.
     return ShakeGesture(
       onShake: _onShake,
       child: Scaffold(
-      appBar: AppBar(title: Text(widget.deck.title)),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '${_index + 1} / ${_shuffled.length}',
-                style: theme.textTheme.bodySmall,
+        appBar: AppBar(title: Text(widget.deck.title)),
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            children: [
+              // This shows the current card index out of the total number of cards in the deck at the top right of the screen.
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${_index + 1} / ${_shuffled.length}',
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: GestureDetector(
-                onTap: _onTap,
-                onDoubleTap: _nextCard,
-                onLongPress: _showHintOverlay,
-                onHorizontalDragEnd: (details) {
-                  if (details.primaryVelocity == null) return;
-                  if (details.primaryVelocity! < -100) _nextCard();
-                  if (details.primaryVelocity! > 100) _prevCard();
-                },
-                child: AnimatedBuilder(
-                  animation: _flipAnim,
-                  builder: (context, _) {
-                    final angle = _flipAnim.value * pi;
-                    final isFront = angle <= pi / 2;
+              const SizedBox(height: 12),
+              // This is the flashcard display. It includes the flipping animation, the term/definition text, and the hint functionality.
+              Expanded(
+                child: GestureDetector(
+                  // A single tap flips the card or cycles through definitions if there are multiple definitions.
+                  onTap: _onTap,
+                  // A double tap skips to the next card.
+                  onDoubleTap: _nextCard,
+                  // A long press reveals the hint for the current card if there is one.
+                  onLongPress: _showHintOverlay,
+                  onHorizontalDragEnd: (details) {
+                    if (details.primaryVelocity == null) return;
+                    if (details.primaryVelocity! < -100) _nextCard();
+                    if (details.primaryVelocity! > 100) _prevCard();
+                  },
+                  child: AnimatedBuilder(
+                    animation: _flipAnim,
+                    builder: (context, _) {
+                      final angle = _flipAnim.value * pi;
+                      final isFront = angle <= pi / 2;
 
-                    return Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()
-                        ..setEntry(3, 2, 0.001)
-                        ..rotateY(isFront ? angle : angle - pi),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: isFront
-                              ? theme.colorScheme.surfaceContainerHighest
-                              : theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(20),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(28),
-                            child: Text(
-                              _cardText,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: isFront
-                                    ? theme.colorScheme.onSurface
-                                    : theme.colorScheme.onPrimaryContainer,
+                      return Transform(
+                        alignment: Alignment.center,
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.001)
+                          ..rotateY(isFront ? angle : angle - pi),
+                        child: Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: isFront
+                                ? theme.colorScheme.surfaceContainerHighest
+                                : theme.colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withAlpha(20),
+                                blurRadius: 16,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(28),
+                              child: Text(
+                                _cardText,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: isFront
+                                      ? theme.colorScheme.onSurface
+                                      : theme.colorScheme.onPrimaryContainer,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            if (_showingTerm && _current.card.hint != null && _current.card.hint!.isNotEmpty)
+              // This shows a hint notification if the current card has a hint when the term side is showing.
+              // Prompts the user to long press to view the hint.
+              if (_showingTerm &&
+                  _current.card.hint != null &&
+                  _current.card.hint!.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 12, bottom: 4),
                   child: Row(
@@ -376,41 +406,43 @@ class _PracticeScreenState extends State<PracticeScreen>
                     ],
                   ),
                 ),
-            const SizedBox(height: 16),
-            Text(
-              'Tap to flip',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withAlpha(120),
+              // Little message to prompt the user to tap to flip the card. Only shows when the term is showing.
+              const SizedBox(height: 16),
+              Text(
+                local.tapToFlip,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withAlpha(120),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            if (!_showingTerm && _current.definitions.length > 1)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    _current.definitions.length,
-                    (i) => Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i == _defIndex
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.primary.withAlpha(60),
+              const SizedBox(height: 12),
+              if (!_showingTerm && _current.definitions.length > 1)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      _current.definitions.length,
+                      (i) => Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == _defIndex
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary.withAlpha(60),
+                        ),
                       ),
                     ),
                   ),
                 ),
+              // Skip button to skip to the next card without having to double tap the flashcard.
+              OutlinedButton.icon(
+                icon: const Icon(Icons.skip_next),
+                label: Text(local.skip),
+                onPressed: _nextCard,
               ),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.skip_next),
-              label: const Text('Skip'),
-              onPressed: _nextCard,
-            ),
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
             ],
           ),
         ),

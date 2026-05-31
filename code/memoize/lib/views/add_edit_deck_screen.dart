@@ -65,7 +65,7 @@ class _AddEditDeckScreenState extends State<AddEditDeckScreen> {
 
     if (mounted) Navigator.pop(context);
   }
-
+  // This builds the UI of the Add/Edit Deck screen, which includes text fields for the deck name and description, and a save button to save the deck.
   @override
   Widget build(BuildContext context) {
     final local = AppLocalizations.of(context)!;
