@@ -1,10 +1,9 @@
 # Memoize Flashcard App
 
-## Student Information
+## Team Members
 
 Name(s): Eric Li, Benjamin Zeng
 
-CSE netid: eric9113, benzeng
 
 
 # Purpose of the App
